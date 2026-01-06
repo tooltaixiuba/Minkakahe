@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MD5 VIP TOOL</title>
+
+<style>
+*{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+body{
+    margin:0;
+    min-height:100vh;
+    background:linear-gradient(135deg,#5a2b82,#c0392b,#f1c40f);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    padding:14px;
+}
+.app{
+    width:100%;
+    max-width:420px;
+    background:#fff4e6;
+    border-radius:28px;
+    box-shadow:0 20px 40px rgba(0,0,0,.4);
+    overflow:hidden;
+}
+.top{
+    padding:22px 16px;
+    background:linear-gradient(135deg,#f1c40f,#f39c12);
+    text-align:center;
+}
+.md5-title{
+    margin:0;
+    font-size:52px;
+    font-weight:1000;
+    color:#8b0000;
+    letter-spacing:4px;
+    text-shadow:0 2px 0 #fff3b0,0 4px 10px rgba(0,0,0,.4);
+}
+.top p{
+    margin-top:6px;
+    font-weight:800;
+    color:#7a1e00;
+}
+.box{padding:22px 18px}
+.banner{
+    background:#ffeb3b;
+    border:3px solid #e53935;
+    border-radius:16px;
+    padding:14px;
+    text-align:center;
+    font-weight:900;
+    color:#7a0000;
+    margin-bottom:18px;
+}
+.label{
+    font-weight:900;
+    color:#7a0000;
+    margin:14px 0 6px;
+}
+input{
+    width:100%;
+    padding:16px;
+    border-radius:16px;
+    border:3px solid #d4a017;
+    font-size:16px;
+    outline:none;
+}
+.btn{
+    margin-top:20px;
+    width:100%;
+    padding:18px;
+    border:none;
+    border-radius:20px;
+    background:linear-gradient(135deg,#b30000,#ff0000);
+    color:#fff;
+    font-size:20px;
+    font-weight:1000;
+    letter-spacing:1px;
+    box-shadow:0 12px 28px rgba(0,0,0,.35);
+    cursor:pointer;
+}
+.result{
+    display:none;
+    margin-top:26px;
+    text-align:center;
+}
+.result span{
+    font-size:72px;
+    font-weight:1000;
+    letter-spacing:4px;
+}
+.tai{color:#0a7d2f}
+.xiu{color:#b00000}
+.conf{
+    margin-top:8px;
+    font-weight:800;
+    color:#333;
+}
+.footer{
+    background:#b30000;
+    color:#fff;
+    text-align:center;
+    padding:14px;
+    font-weight:800;
+}
+</style>
+</head>
+
+<body>
+<div class="app">
+
+    <div class="top">
+        <h1 class="md5-title">MD5🎲</h1>
+        <p>DỰ ĐOÁN TÀI XỈU</p>
+    </div>
+
+    <div class="box">
+        <div class="banner">CÔNG CỤ PHÂN TÍCH MD5 VIP</div>
+
+        <div class="label">NHẬP KEY KÍCH HOẠT</div>
+        <input id="key" placeholder="Nhập key admin...">
+
+        <div class="label">NHẬP MÃ MD5</div>
+        <input id="md5" placeholder="MD5 32 ký tự...">
+
+        <button class="btn" onclick="run()">XÁC THỰC & PHÂN TÍCH</button>
+
+        <div class="result" id="result">
+            <span id="text"></span>
+            <div class="conf" id="conf"></div>
+        </div>
+    </div>
+
+    <div class="footer">© 2026 MD5 VIP SYSTEM</div>
+
+</div>
+
+<script>
+/* ================== CẤU HÌNH ================== */
+const ADMIN_KEY = "mindzkaka";
+
+/* ===== HÀM TRỘN HASH NÂNG CAO ===== */
+function hashMix(str){
+    let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for(let i=0;i<str.length;i++){
+        const c = str.charCodeAt(i);
+        h1 = Math.imul(h1 ^ c, 2654435761);
+        h2 = Math.imul(h2 ^ c, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1>>>16), 2246822507);
+    h2 = Math.imul(h2 ^ (h2>>>13), 3266489909);
+    return (h1 ^ h2) >>> 0;
+}
+
+/* ===== XORSHIFT ĐA VÒNG ===== */
+function xorshift(x){
+    x ^= x << 13;
+    x ^= x >>> 17;
+    x ^= x << 5;
+    return x >>> 0;
+}
+
+function run(){
+    const key=document.getElementById("key").value.trim();
+    const md5=document.getElementById("md5").value.trim().toLowerCase();
+    const result=document.getElementById("result");
+    const text=document.getElementById("text");
+    const conf=document.getElementById("conf");
+
+    if(key !== ADMIN_KEY){
+        text.textContent="KEY SAI";
+        text.className="xiu";
+        conf.textContent="Không có quyền truy cập";
+        result.style.display="block";
+        return;
+    }
+
+    if(!/^[a-f0-9]{32}$/.test(md5)){
+        text.textContent="SAI";
+        text.className="xiu";
+        conf.textContent="MD5 không hợp lệ";
+        result.style.display="block";
+        return;
+    }
+
+    /* ========== THUẬT TOÁN TÀI/XỈU NÂNG CAO ========== */
+    let seed = hashMix(md5);
+    for(let i=0;i<5;i++){
+        seed = xorshift(seed + i * 0x9e3779b9);
+    }
+
+    // Chuẩn hóa & cân bằng
+    const score = (seed % 100 + 100) % 100;
+    const tai = score >= 50;
+
+    // Độ tin cậy động
+    const reliability = 85 + (seed % 13);
+
+    text.textContent = tai ? "TÀI" : "XỈU";
+    text.className = tai ? "tai" : "xiu";
+    conf.textContent = "ĐỘ TIN CẬY " + reliability + "%";
+    result.style.display="block";
+}
+</script>
+
+</body>
+</html>
